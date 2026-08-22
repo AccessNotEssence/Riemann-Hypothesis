@@ -1,4 +1,4 @@
-import Mathlib.Algebra.Prime.Basic
+import Mathlib.Analysis.Complex.Basic
 
 set_option linter.unusedVariables false
 
