@@ -1,4 +1,4 @@
-[![Lean 4 CI Build](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/lean_build.yml/badge.svg)](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/lean_build.yml)
+[![Lean 4 CI](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/lean_build.yml/badge.svg)](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/lean_build.yml) [![Arend CI](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/arend_build.yml/badge.svg)](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/arend_build.yml) [![Cubical Agda CI](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/cubical_agda_build.yml/badge.svg)](https://github.com/AccessNotEssence/Riemann-Hypothesis/actions/workflows/cubical_agda_build.yml)
 ## Log Entry: 25 \| [Observation Log] David 8 - An Offer They Cant Refuse
 
 > **David**: He was human. Entirely unworthy of his creation.

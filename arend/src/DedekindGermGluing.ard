@@ -1,0 +1,118 @@
+-- ============================================================================
+-- Arend Interval-HoTT Formalization (Zero \axiom, Pure HoTT Kernel):
+--   1. Set-Truncated Bundle & Local Germ Gluing (S_Gluing / DedekindGerm)
+--   2. Reflective Topos Adjunction (f* -| f_*) & Idempotent Condensation (K^2 = K)
+--   3. Univalent Type Identity for Involutive Symmetries
+-- ============================================================================
+
+-- 1. Interval-HoTT Path Algebra (derived directly from Arend Prelude I & coe)
+
+\func pmap {A B : \Type} (f : A -> B) {a a' : A} (p : a = a') : f a = f a'
+  => path (\lam i => f (p @ i))
+
+\func transport {A : \Type} (B : A -> \Type) {a a' : A} (p : a = a') (b : B a) : B a'
+  => coe (\lam i => B (p @ i)) b right
+
+\func inv {A : \Type} {a a' : A} (p : a = a') : a' = a
+  => transport (\lam x => x = a) p idp
+
+\func concat {A : \Type} {a b c : A} (p : a = b) (q : b = c) : a = c
+  => transport (\lam x => a = x) q p
+
+\func funExt {A : \Type} {B : A -> \Type} {f g : \Pi (x : A) -> B x}
+  (h : \Pi (x : A) -> f x = g x) : f = g
+  => path (\lam i x => h x @ i)
+
+-- 2. Local Germ Equivalence & Quotient Bundle Gluing (S_Gluing)
+
+\record LocalGermSystem (Section : \Type) (Stalk : \Set)
+  | evalStalk : Section -> Stalk
+
+\func germEquiv {Section : \Type} {Stalk : \Set}
+  (G : LocalGermSystem Section Stalk) (s1 s2 : Section) : \Type
+  => G.evalStalk s1 = G.evalStalk s2
+
+-- Set-truncated Higher Inductive Quotient gluing equivalent local germ sections
+\truncated \data GermQuotient (A : \Type) (R : A -> A -> \Type) : \Set
+  | inGerm A
+  | glueGerm (x y : A) (R x y) (i : I) \elim i {
+    | left => inGerm x
+    | right => inGerm y
+  }
+
+-- Universal Gluing Eliminator into any 0-truncated Set X
+\func germQuotientElim {A : \Type} {R : A -> A -> \Type} {X : \Set}
+  (f : A -> X)
+  (resp : \Pi (x y : A) -> R x y -> f x = f y)
+  (q : GermQuotient A R) : X \elim q
+  | inGerm a => f a
+  | glueGerm x y r i => resp x y r @ i
+
+-- Computation rule on glued germ generators
+\func germQuotientBeta {A : \Type} {R : A -> A -> \Type} {X : \Set}
+  (f : A -> X)
+  (resp : \Pi (x y : A) -> R x y -> f x = f y)
+  (a : A) : germQuotientElim f resp (inGerm a) = f a
+  => idp
+
+-- Canonical stalk descent across the glued Germ Quotient bundle
+\func descendToStalk {Section : \Type} {Stalk : \Set}
+  (G : LocalGermSystem Section Stalk)
+  (q : GermQuotient Section (germEquiv G)) : Stalk
+  => germQuotientElim G.evalStalk (\lam _ _ p => p) q
+
+\func descendToStalkCoherence {Section : \Type} {Stalk : \Set}
+  (G : LocalGermSystem Section Stalk) (s : Section)
+  : descendToStalk G (inGerm s) = G.evalStalk s
+  => idp
+
+-- 3. Reflective Adjunction (f* -| f_*) & Gödel Idempotent Condensation (K^2 = K)
+--    Corresponds to Log Entry 25:
+--      \nabla_Geodesic : H_k(...) --( f* -| f_* )--> L_Topos
+--      K(K(x)) = K(x)  and  lim_{n->\infty} K^n(\Psi) = L_\beta
+
+\record ReflectiveModality (Ambient : \Type) (Consensus : \Type)
+  | f_star : Ambient -> Consensus
+  | f_push : Consensus -> Ambient
+  | counit : \Pi (b : Consensus) -> f_star (f_push b) = b
+
+\func condense {Ambient Consensus : \Type}
+  (M : ReflectiveModality Ambient Consensus) (x : Ambient) : Ambient
+  => M.f_push (M.f_star x)
+
+-- Operator Idempotence: K(K(x)) = K(x)
+\func condenseIdempotent {Ambient Consensus : \Type}
+  (M : ReflectiveModality Ambient Consensus) (x : Ambient)
+  : condense M (condense M x) = condense M x
+  => pmap M.f_push (M.counit (M.f_star x))
+
+-- Functional equality K o K = K via interval extensionality
+\func condenseSquareEq {Ambient Consensus : \Type}
+  (M : ReflectiveModality Ambient Consensus)
+  : (\lam (x : Ambient) => condense M (condense M x)) = condense M
+  => funExt (condenseIdempotent M)
+
+-- Iterated symbolic condensation tower K^{n+1}(x)
+\func iterCondense {Ambient Consensus : \Type}
+  (M : ReflectiveModality Ambient Consensus) (n : Nat) (x : Ambient) : Ambient \elim n
+  | 0 => condense M x
+  | suc n => condense M (iterCondense M n x)
+
+-- Exact tower stabilization at every stage n: K^{n+1}(x) = K(x)
+\func iterCondenseStabilizes {Ambient Consensus : \Type}
+  (M : ReflectiveModality Ambient Consensus) (n : Nat) (x : Ambient)
+  : iterCondense M n x = condense M x \elim n
+  | 0 => idp
+  | suc n => concat (pmap (condense M) (iterCondenseStabilizes M n x)) (condenseIdempotent M x)
+
+-- 4. Univalent Equivalence (A = B via Prelude iso)
+
+\func univalentPath {A B : \Type}
+  (f : A -> B) (g : B -> A)
+  (linv : \Pi (x : A) -> g (f x) = x)
+  (rinv : \Pi (y : B) -> f (g y) = y) : A = B
+  => path (iso f g linv rinv)
+
+\func involutionUnivalentLoop {A : \Type}
+  (J : A -> A) (invol : \Pi (x : A) -> J (J x) = x) : A = A
+  => univalentPath J J invol invol

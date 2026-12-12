@@ -1,0 +1,31 @@
+name: Cubical Agda CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Agda 2.6.4.1
+        uses: wenkokke/setup-agda@v2
+        with:
+          agda-version: '2.6.4.1'
+
+      - name: Fetch agda/cubical v0.7
+        run: |
+          git clone --depth 1 --branch v0.7 https://github.com/agda/cubical.git "$RUNNER_TEMP/cubical"
+          mkdir -p "$HOME/.agda" "$HOME/.config/agda"
+          echo "$RUNNER_TEMP/cubical/cubical.agda-lib" >> "$HOME/.agda/libraries"
+          echo "$RUNNER_TEMP/cubical/cubical.agda-lib" >> "$HOME/.config/agda/libraries"
+
+      - name: Typecheck Cubical Agda (--cubical --safe)
+        working-directory: cubical
+        run: |
+          agda --cubical --safe RiemannCubical/WindingAndCondensation.agda

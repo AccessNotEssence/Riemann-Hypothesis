@@ -1,10 +1,11 @@
-name: Lean 4 Mathlib Build
+name: Lean 4 CI
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -14,13 +15,21 @@ jobs:
 
       - name: Install Elan (Lean Toolchain Manager)
         run: |
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Get Mathlib Cache
+      - name: Resolve Mathlib & Get Cache
         run: |
+          lake update
           lake exe cache get
 
-      - name: Build Lean Project
+      - name: Build Lean 4 Project & Print Kernel Axioms
         run: |
           lake build
+          cat << 'EOF' > .lake/AxiomAudit.lean
+          import RiemannHypothesis
+          #print axioms RiemannHypothesis.Step1GodelCTC.godelCondensation_idempotent
+          #print axioms RiemannHypothesis.Step4SelfAdjointness.hilbert_polya_implies_riemann_hypothesis
+          EOF
+          lake env lean .lake/AxiomAudit.lean
+          rm -f .lake/AxiomAudit.lean
