@@ -64,7 +64,7 @@ jobs:
       - name: Typecheck Arend HoTT Formalization
         run: |
           if unzip -p Arend.jar META-INF/MANIFEST.MF 2>/dev/null | grep -qi "Main-Class"; then
-            java -jar Arend.jar arend
+            java -jar Arend.jar -s arend/src -b arend/bin -c
           else
-            java -cp Arend.jar org.arend.frontend.ConsoleMain arend
+            java -cp Arend.jar org.arend.frontend.ConsoleMain -s arend/src -b arend/bin -c
           fi
