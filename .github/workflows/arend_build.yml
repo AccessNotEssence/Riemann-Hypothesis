@@ -13,27 +13,58 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK (17 & 21)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: |
+            17
+            21
 
-      - name: Download Latest Arend CLI
+      - name: Cache Arend CLI Jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/arend-cli
+          key: arend-cli-jardep-v1
+
+      - name: Obtain Executable Arend CLI
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          JAR_URL=$(gh api repos/JetBrains/Arend/releases --jq '[.[].assets[] | select((.name | test("\\.jar$"; "i")) and (.name | test("sources|javadoc"; "i") | not))][0].browser_download_url')
-          if [ -z "$JAR_URL" ] || [ "$JAR_URL" = "null" ]; then
-            echo "Building Arend CLI from JetBrains/Arend source..."
+          mkdir -p "$HOME/.cache/arend-cli"
+          CACHE_JAR="$HOME/.cache/arend-cli/Arend.jar"
+          if [ -f "$CACHE_JAR" ]; then
+            echo "Using cached runnable Arend CLI jar."
+            cp "$CACHE_JAR" Arend.jar
+            exit 0
+          fi
+
+          FOUND=0
+          for URL in $(gh api repos/JetBrains/Arend/releases --jq '.[].assets[] | select((.name | test("\\.jar$"; "i")) and (.name | test("api|sources|javadoc"; "i") | not)) | .browser_download_url' | head -n 15); do
+            echo "Checking release jar: $URL"
+            if curl -fSL -o candidate.jar "$URL" && unzip -p candidate.jar META-INF/MANIFEST.MF 2>/dev/null | grep -qi "Main-Class"; then
+              echo "Found runnable CLI jar: $URL"
+              mv candidate.jar Arend.jar
+              cp Arend.jar "$CACHE_JAR"
+              FOUND=1
+              break
+            fi
+            rm -f candidate.jar
+          done
+
+          if [ "$FOUND" -eq 0 ]; then
+            echo "Building runnable Arend CLI via :cli:jarDep from JetBrains/Arend..."
             git clone --depth 1 https://github.com/JetBrains/Arend.git "$RUNNER_TEMP/ArendSrc"
-            (cd "$RUNNER_TEMP/ArendSrc" && ./gradlew cli:depJar)
-            cp $(find "$RUNNER_TEMP/ArendSrc/cli/build/libs" -name "*.jar" | head -n 1) Arend.jar
-          else
-            echo "Downloading Arend CLI from: $JAR_URL"
-            curl -fSL -o Arend.jar "$JAR_URL"
+            (cd "$RUNNER_TEMP/ArendSrc" && ./gradlew :cli:jarDep --no-daemon)
+            FAT_JAR=$(ls -S "$RUNNER_TEMP/ArendSrc/cli/build/libs/"*.jar | head -n 1)
+            cp "$FAT_JAR" Arend.jar
+            cp Arend.jar "$CACHE_JAR"
           fi
 
       - name: Typecheck Arend HoTT Formalization
         run: |
-          java -jar Arend.jar arend
+          if unzip -p Arend.jar META-INF/MANIFEST.MF 2>/dev/null | grep -qi "Main-Class"; then
+            java -jar Arend.jar arend
+          else
+            java -cp Arend.jar org.arend.frontend.ConsoleMain arend
+          fi
