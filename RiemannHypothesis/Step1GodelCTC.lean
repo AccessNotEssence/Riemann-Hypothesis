@@ -6,7 +6,7 @@ namespace RiemannHypothesis.Step1GodelCTC
 
 /-- Critical-strip reflection involution `J(s) = 1 - conj(s)`, combining the
     functional-equation reflection `s ↦ 1 - s` and conjugate symmetry `s ↦ conj(s)`. -/
-def criticalInvolution (s : ℂ) : ℂ :=
+noncomputable def criticalInvolution (s : ℂ) : ℂ :=
   1 - starRingEnd ℂ s
 
 @[simp]
@@ -39,7 +39,7 @@ theorem fixed_iff_critical_line (s : ℂ) :
 
 /-- Gödel Condensation Projection `K_Gödel(s)`, projecting any complex coordinate
     orthogonally onto its condensed stalk on the critical axis `Re(s) = 1 / 2`. -/
-def godelCondensation (s : ℂ) : ℂ :=
+noncomputable def godelCondensation (s : ℂ) : ℂ :=
   ⟨1 / 2, s.im⟩
 
 @[simp]
@@ -75,7 +75,7 @@ theorem godelCondensation_fixed_iff (s : ℂ) :
 
 /-- Centripetal damped spiral envelope `R(ε, s)` parameterized by decay scale `ε = e^{-bθ}`:
     interpolates smoothly from `s` (`ε = 1`) to the condensed critical stalk (`ε = 0`). -/
-def centripetalSpiral (ε : ℝ) (s : ℂ) : ℂ :=
+noncomputable def centripetalSpiral (ε : ℝ) (s : ℂ) : ℂ :=
   ⟨1 / 2 + ε * (s.re - 1 / 2), s.im⟩
 
 theorem centripetalSpiral_zero (s : ℂ) :

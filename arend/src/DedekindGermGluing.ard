@@ -25,12 +25,16 @@
 
 -- 2. Local Germ Equivalence & Quotient Bundle Gluing (S_Gluing)
 
-\record LocalGermSystem (Section : \Type) (Stalk : \Set)
-  | evalStalk : Section -> Stalk
+\data LocalGermSystem (Section : \Type) (Stalk : \Set)
+  | germSystem (Section -> Stalk)
+
+\func evalStalk {Section : \Type} {Stalk : \Set}
+  (G : LocalGermSystem Section Stalk) (s : Section) : Stalk \elim G
+  | germSystem f => f s
 
 \func germEquiv {Section : \Type} {Stalk : \Set}
   (G : LocalGermSystem Section Stalk) (s1 s2 : Section) : \Type
-  => G.evalStalk s1 = G.evalStalk s2
+  => evalStalk G s1 = evalStalk G s2
 
 -- Set-truncated Higher Inductive Quotient gluing equivalent local germ sections
 \truncated \data GermQuotient (A : \Type) (R : A -> A -> \Type) : \Set
@@ -59,11 +63,11 @@
 \func descendToStalk {Section : \Type} {Stalk : \Set}
   (G : LocalGermSystem Section Stalk)
   (q : GermQuotient Section (germEquiv G)) : Stalk
-  => germQuotientElim G.evalStalk (\lam _ _ p => p) q
+  => germQuotientElim (evalStalk G) (\lam _ _ p => p) q
 
 \func descendToStalkCoherence {Section : \Type} {Stalk : \Set}
   (G : LocalGermSystem Section Stalk) (s : Section)
-  : descendToStalk G (inGerm s) = G.evalStalk s
+  : descendToStalk G (inGerm s) = evalStalk G s
   => idp
 
 -- 3. Reflective Adjunction (f* -| f_*) & Gödel Idempotent Condensation (K^2 = K)
@@ -71,20 +75,21 @@
 --      \nabla_Geodesic : H_k(...) --( f* -| f_* )--> L_Topos
 --      K(K(x)) = K(x)  and  lim_{n->\infty} K^n(\Psi) = L_\beta
 
-\record ReflectiveModality (Ambient : \Type) (Consensus : \Type)
-  | f_star : Ambient -> Consensus
-  | f_push : Consensus -> Ambient
-  | counit : \Pi (b : Consensus) -> f_star (f_push b) = b
+\data ReflectiveModality (Ambient Consensus : \Type)
+  | reflectiveModality
+      (f_star : Ambient -> Consensus)
+      (f_push : Consensus -> Ambient)
+      (counit : \Pi (b : Consensus) -> f_star (f_push b) = b)
 
 \func condense {Ambient Consensus : \Type}
-  (M : ReflectiveModality Ambient Consensus) (x : Ambient) : Ambient
-  => M.f_push (M.f_star x)
+  (M : ReflectiveModality Ambient Consensus) (x : Ambient) : Ambient \elim M
+  | reflectiveModality f_star f_push _ => f_push (f_star x)
 
 -- Operator Idempotence: K(K(x)) = K(x)
 \func condenseIdempotent {Ambient Consensus : \Type}
   (M : ReflectiveModality Ambient Consensus) (x : Ambient)
-  : condense M (condense M x) = condense M x
-  => pmap M.f_push (M.counit (M.f_star x))
+  : condense M (condense M x) = condense M x \elim M
+  | reflectiveModality f_star f_push counit => pmap f_push (counit (f_star x))
 
 -- Functional equality K o K = K via interval extensionality
 \func condenseSquareEq {Ambient Consensus : \Type}

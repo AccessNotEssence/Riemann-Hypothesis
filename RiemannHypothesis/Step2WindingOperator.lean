@@ -29,15 +29,15 @@ theorem applySheetShift_comp (w₁ w₂ : WindingStringOperator) (sheet : ℤ) :
     applySheetShift w₁ (applySheetShift w₂ sheet) =
       applySheetShift (w₁.comp w₂) sheet := by
   simp only [applySheetShift, WindingStringOperator.comp]
-  omega
+  ring
 
 theorem applySheetShift_dual_cancel (w : WindingStringOperator) (sheet : ℤ) :
     applySheetShift w.dual (applySheetShift w sheet) = sheet := by
   simp only [applySheetShift, WindingStringOperator.dual]
-  omega
+  ring
 
 /-- Hilbert–Pólya spectral frequency embedding `γ ↦ 1/2 + iγ`. -/
-def hilbertPolyaEmbedding (γ : ℝ) : ℂ :=
+noncomputable def hilbertPolyaEmbedding (γ : ℝ) : ℂ :=
   ⟨1 / 2, γ⟩
 
 @[simp]

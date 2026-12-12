@@ -19,9 +19,20 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Download Arend v1.10.0 CLI
+      - name: Download Latest Arend CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fSL -o Arend.jar https://github.com/JetBrains/Arend/releases/download/v1.10.0/Arend.jar
+          JAR_URL=$(gh api repos/JetBrains/Arend/releases --jq '[.[].assets[] | select((.name | test("\\.jar$"; "i")) and (.name | test("sources|javadoc"; "i") | not))][0].browser_download_url')
+          if [ -z "$JAR_URL" ] || [ "$JAR_URL" = "null" ]; then
+            echo "Building Arend CLI from JetBrains/Arend source..."
+            git clone --depth 1 https://github.com/JetBrains/Arend.git "$RUNNER_TEMP/ArendSrc"
+            (cd "$RUNNER_TEMP/ArendSrc" && ./gradlew cli:depJar)
+            cp $(find "$RUNNER_TEMP/ArendSrc/cli/build/libs" -name "*.jar" | head -n 1) Arend.jar
+          else
+            echo "Downloading Arend CLI from: $JAR_URL"
+            curl -fSL -o Arend.jar "$JAR_URL"
+          fi
 
       - name: Typecheck Arend HoTT Formalization
         run: |

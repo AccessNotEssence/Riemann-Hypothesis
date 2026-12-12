@@ -55,7 +55,7 @@ theorem selfAdjoint_eigenvalue_im_zero {V : Type*} [AddCommGroup V] [Module ℂ 
     μ.im = 0 := by
   have hconj := selfAdjoint_eigenvalue_eq_conj P hSA hψ heig
   have him : μ.im = (starRingEnd ℂ μ).im := congrArg Complex.im hconj
-  simp only [Complex.conj_im] at him
+  simp at him
   linarith
 
 /-- Hilbert–Pólya Spectral Locking Theorem:
@@ -66,7 +66,7 @@ theorem selfAdjoint_eigenvalue_im_zero {V : Type*} [AddCommGroup V] [Module ℂ 
 theorem hilbert_polya_spectral_lock {V : Type*} [AddCommGroup V] [Module ℂ V]
     (P : HermitianPairing V) {H : V → V} (hSA : IsSelfAdjointOp P H)
     {ψ : V} (hψ : ψ ≠ 0) {μ ρ : ℂ} (heig : H ψ = μ • ψ)
-    (hparam : ρ = ((1 / 2 : ℝ) : ℂ) + Complex.I * μ) :
+    (hparam : ρ = (⟨1 / 2, 0⟩ : ℂ) + Complex.I * μ) :
     ρ.re = 1 / 2 ∧
     ρ = hilbertPolyaEmbedding μ.re ∧
     criticalInvolution ρ = ρ ∧
@@ -97,7 +97,7 @@ structure HilbertPolyaRealization (V : Type*) [AddCommGroup V] [Module ℂ V] wh
       (¬∃ n : ℕ, s = -2 * (n + 1)) →
       s ≠ 1 →
       ∃ (ψ : V) (μ : ℂ),
-        ψ ≠ 0 ∧ hamiltonian ψ = μ • ψ ∧ s = ((1 / 2 : ℝ) : ℂ) + Complex.I * μ
+        ψ ≠ 0 ∧ hamiltonian ψ = μ • ψ ∧ s = (⟨1 / 2, 0⟩ : ℂ) + Complex.I * μ
 
 /-- Main Bridge Theorem (Zero custom axioms, zero `sorry`):
     Any valid `HilbertPolyaRealization` entails Mathlib's official `RiemannHypothesis`. -/

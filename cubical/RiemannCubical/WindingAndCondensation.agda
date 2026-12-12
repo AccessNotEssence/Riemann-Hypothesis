@@ -17,7 +17,7 @@ open import Cubical.HITs.S1 using
   ; decode
   ; intLoop
   ; winding
-  ; windingIntLoop
+  ; windingℤLoop
   ; decodeEncode
   )
 
@@ -28,7 +28,7 @@ open import Cubical.HITs.S1 using
 
 -- Full isomorphism between the topological loop space ΩS¹ = (base ≡ base) and ℤ
 ΩS¹Isoℤ : Iso ΩS¹ ℤ
-ΩS¹Isoℤ = iso winding intLoop windingIntLoop (decodeEncode base)
+ΩS¹Isoℤ = iso winding intLoop windingℤLoop (decodeEncode base)
 
 -- Constructive homotopy equivalence ΩS¹ ≃ ℤ
 ΩS¹≃ℤ : ΩS¹ ≃ ℤ
@@ -40,16 +40,16 @@ open import Cubical.HITs.S1 using
 
 -- Exact winding sector invariants across oriented multi-turn loops
 windingZero : winding (intLoop (pos zero)) ≡ pos zero
-windingZero = windingIntLoop (pos zero)
+windingZero = windingℤLoop (pos zero)
 
 windingPosOne : winding (intLoop (pos (suc zero))) ≡ pos (suc zero)
-windingPosOne = windingIntLoop (pos (suc zero))
+windingPosOne = windingℤLoop (pos (suc zero))
 
 windingPosTwo : winding (intLoop (pos (suc (suc zero)))) ≡ pos (suc (suc zero))
-windingPosTwo = windingIntLoop (pos (suc (suc zero)))
+windingPosTwo = windingℤLoop (pos (suc (suc zero)))
 
 windingNegOne : winding (intLoop (negsuc zero)) ≡ negsuc zero
-windingNegOne = windingIntLoop (negsuc zero)
+windingNegOne = windingℤLoop (negsuc zero)
 
 -- ============================================================================
 -- 2. Gödel Idempotent Condensation & Fixed-Point Retract Splitting (K² ≡ K)
